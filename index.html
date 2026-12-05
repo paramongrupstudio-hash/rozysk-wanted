@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>РОЗЫСК (WANTED) — Top-Down Survival Stealth Thriller</title>
+  <meta name="description" content="РОЗЫСК (WANTED) — мрачный городской стелс-триллер выживания с открытым городом, 5 уровнями розыска, ИИ и крафтом." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <div id="main-menu">
+    <div id="menu-bg-layer"></div>
+    <div id="menu-vignette"></div>
+    <canvas id="menu-fx-canvas"></canvas>
+
+    <div class="menu-left-column">
+      <div class="menu-header-block">
+        <div class="menu-case-stamp">ДЕЛО №404-Р</div>
+        <h1 class="menu-title"><span class="roz">РОЗ</span><span class="ysk">ЫСК</span></h1>
+        <div class="menu-subtitle">WANTED · SURVIVAL STEALTH THRILLER</div>
+      </div>
+
+      <nav class="menu-nav" aria-label="Главное меню">
+        <button id="btn-menu-continue" class="menu-btn" onclick="window.game.continueGame()">
+          ПРОДОЛЖИТЬ <span id="menu-continue-tag" style="display:none;"></span>
+        </button>
+        <button id="btn-menu-new" class="menu-btn menu-btn-primary" onclick="window.game.startNewGame()">
+          НОВАЯ ИГРА
+        </button>
+        <button class="menu-btn" onclick="window.game.openModal('pause')">
+          СОХРАНЕНИЯ
+        </button>
+        <button class="menu-btn" onclick="window.game.openModal('controls')">
+          НАСТРОЙКИ / УПРАВЛЕНИЕ
+        </button>
+        <button class="menu-btn" onclick="window.game.openModal('squad')">
+          ДОСЬЕ ОТРЯДА
+        </button>
+      </nav>
+
+      <div class="menu-bottom-meta">
+        v1.0 · DARK URBAN REALISM
+      </div>
+    </div>
+  </div>
+
+  <div id="hud" style="display:none;">
+    <div id="hud-top-left" class="hud-panel">
+      <div class="game-brand">
+        <span>РОЗЫСК // WANTED</span>
+        <span id="stealth-badge" style="color:#8a8f94;">ОТКРЫТ</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Здоровье</span>
+        <div class="stat-bar-bg"><div id="bar-hp" class="stat-bar-fill" style="background:#7c3b1e;"></div></div>
+        <span id="val-hp" class="stat-val">100</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Энергия</span>
+        <div class="stat-bar-bg"><div id="bar-en" class="stat-bar-fill" style="background:#b8a352;"></div></div>
+        <span id="val-en" class="stat-val">100</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Голод</span>
+        <div class="stat-bar-bg"><div id="bar-hu" class="stat-bar-fill" style="background:#6e5e3a;"></div></div>
+        <span id="val-hu" class="stat-val">15</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Жажда</span>
+        <div class="stat-bar-bg"><div id="bar-th" class="stat-bar-fill" style="background:#3b5166;"></div></div>
+        <span id="val-th" class="stat-val">15</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Стресс</span>
+        <div class="stat-bar-bg"><div id="bar-st" class="stat-bar-fill" style="background:#9b4e2b;"></div></div>
+        <span id="val-st" class="stat-val">10</span>
+      </div>
+
+      <div class="meta-line">
+        <span id="district-name">Жилые кварталы</span>
+        <span id="money-val" class="meta-money">180$</span>
+      </div>
+      <div id="time-weather" class="meta-sub">День 1 · 18:00 · Дождь</div>
+      <div id="event-status" class="meta-event"></div>
+    </div>
+
+    <div id="notif-banner"></div>
+
+    <div id="hud-top-right" class="hud-panel">
+      <div id="wanted-box">
+        <div id="wanted-stars">★☆☆☆☆</div>
+        <div id="wanted-desc">Ур. 1 · Собаки-полицейские</div>
+      </div>
+      <canvas id="minimap-canvas" width="210" height="108"></canvas>
+      <div id="mission-tracker">Цель: Найти провизию (0/2)</div>
+    </div>
+
+    <div id="hud-bottom">
+      <div id="interact-prompt"></div>
+      <div id="quickbar"></div>
+      <div id="controls-hint">
+        <span>[WASD] Ходьба</span>
+        <span>[Shift] Бег</span>
+        <span>[C/Ctrl] Скрытность</span>
+        <span>[E] Действие</span>
+        <button class="hint-btn" onclick="window.game.openModal('inventory')">[I/Tab] Инвентарь</button>
+        <button class="hint-btn" onclick="window.game.openModal('crafting')">[K] Крафт</button>
+        <button class="hint-btn" onclick="window.game.openModal('missions')">[J] Задания и Навыки</button>
+        <button class="hint-btn" onclick="window.game.openModal('squad')">[V] Отряд врагов</button>
+        <button class="hint-btn" onclick="window.game.openModal('pause')">[Esc] Пауза / Сохранения</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-backdrop">
+    <div class="modal-window">
+      <div class="modal-header">
+        <span id="modal-title" class="modal-title">ОКНО</span>
+        <button id="modal-close-btn" class="btn" onclick="window.game.closeModal()">Закрыть [Esc]</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
