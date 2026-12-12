@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>РОЗЫСК (WANTED) — Top-Down Survival Stealth Thriller</title>
-  <meta name="description" content="РОЗЫСК (WANTED) — мрачный городской стелс-триллер выживания с открытым городом, 5 уровнями розыска, ИИ и крафтом." />
+  <title>РОЗЫСК (WANTED) — Isometric Survival Stealth Thriller</title>
+  <meta name="description" content="РОЗЫСК (WANTED) — мрачный городской изометрический стелс-триллер выживания с открытым городом, 5 уровнями розыска, ИИ и крафтом." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121417'/%3E%3Crect x='2' y='2' width='28' height='28' fill='none' stroke='%23b8a352' stroke-width='2'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23c8a84b'%3E%D0%A0%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -32,7 +33,7 @@
         <button class="menu-btn" onclick="window.game.openModal('pause')">
           СОХРАНЕНИЯ
         </button>
-        <button class="menu-btn" onclick="window.game.openModal('controls')">
+        <button class="menu-btn" onclick="window.game.openModal('settings')">
           НАСТРОЙКИ / УПРАВЛЕНИЕ
         </button>
         <button class="menu-btn" onclick="window.game.openModal('squad')">
@@ -49,8 +50,11 @@
   <div id="hud" style="display:none;">
     <div id="hud-top-left" class="hud-panel">
       <div class="game-brand">
-        <span>РОЗЫСК // WANTED</span>
-        <span id="stealth-badge" style="color:#8a8f94;">ОТКРЫТ</span>
+        <span>РОЗЫСК · ISO</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span id="stealth-badge" style="color:#8a8f94;">ОТКРЫТ</span>
+          <button id="btn-mute-hud" class="hud-icon-btn" title="Звук (Вкл/Выкл)" onclick="window.game.toggleMute()">🔊</button>
+        </div>
       </div>
       <div class="stat-row">
         <span class="stat-label">Здоровье</span>
@@ -83,17 +87,22 @@
         <span id="money-val" class="meta-money">180$</span>
       </div>
       <div id="time-weather" class="meta-sub">День 1 · 18:00 · Дождь</div>
+      <div id="iso-telemetry" class="meta-sub" style="color:#6d747b;">Уровень: Земля (Z0) · 60 FPS</div>
+      <div id="melee-status" class="meta-sub" style="color:#c8a84b;font-weight:600;margin-top:4px;">[Space] Заточка (28 ур. · 100%)</div>
+      <div id="throw-status" class="meta-sub" style="color:#9eb0bf;margin-top:2px;">[Q] Бутылка x2 · [G] Ловушка: —</div>
       <div id="event-status" class="meta-event"></div>
     </div>
 
     <div id="notif-banner"></div>
+    <div id="event-choice-bar" style="display:none;"></div>
+    <div id="tutorial-overlay" style="display:none;"></div>
 
     <div id="hud-top-right" class="hud-panel">
       <div id="wanted-box">
         <div id="wanted-stars">★☆☆☆☆</div>
         <div id="wanted-desc">Ур. 1 · Собаки-полицейские</div>
       </div>
-      <canvas id="minimap-canvas" width="210" height="108"></canvas>
+      <canvas id="minimap-canvas" width="212" height="126"></canvas>
       <div id="mission-tracker">Цель: Найти провизию (0/2)</div>
     </div>
 
@@ -102,14 +111,34 @@
       <div id="quickbar"></div>
       <div id="controls-hint">
         <span>[WASD] Ходьба</span>
-        <span>[Shift] Бег</span>
-        <span>[C/Ctrl] Скрытность</span>
-        <span>[E] Действие</span>
-        <button class="hint-btn" onclick="window.game.openModal('inventory')">[I/Tab] Инвентарь</button>
+        <span style="color:#d4be68;font-weight:600;">[Space] Комбо</span>
+        <span>[Shift+Space/F] Блок</span>
+        <span>[Q] Бросок</span>
+        <span>[G] Ловушка</span>
+        <span>[E] Действие/Добивание</span>
+        <button class="hint-btn" onclick="window.game.toggleAiRoutes()">[T] Пути ИИ</button>
+        <button class="hint-btn" onclick="window.game.openModal('inventory')">[I] Инвентарь</button>
         <button class="hint-btn" onclick="window.game.openModal('crafting')">[K] Крафт</button>
-        <button class="hint-btn" onclick="window.game.openModal('missions')">[J] Задания и Навыки</button>
-        <button class="hint-btn" onclick="window.game.openModal('squad')">[V] Отряд врагов</button>
-        <button class="hint-btn" onclick="window.game.openModal('pause')">[Esc] Пауза / Сохранения</button>
+        <button class="hint-btn" onclick="window.game.openModal('missions')">[J] Навыки</button>
+        <button class="hint-btn" onclick="window.game.openModal('squad')">[V] Отряд</button>
+        <button class="hint-btn" onclick="window.game.openModal('settings')">Настройки</button>
+        <button class="hint-btn" onclick="window.game.openModal('pause')">[Esc] Пауза</button>
+      </div>
+    </div>
+
+    <div id="touch-controls" style="display:none;">
+      <div id="touch-joy-zone">
+        <div id="touch-joy-base">
+          <div id="touch-joy-knob"></div>
+        </div>
+      </div>
+      <div id="touch-actions">
+        <button class="touch-btn touch-btn-primary" data-act="melee">УДАР</button>
+        <button class="touch-btn" data-act="block">БЛОК</button>
+        <button class="touch-btn" data-act="throw">БРОСОК</button>
+        <button class="touch-btn" data-act="interact">E / ДОБ.</button>
+        <button class="touch-btn" data-act="trap">ЛОВУШ.</button>
+        <button class="touch-btn" data-act="crouch">ПРИСЕД</button>
       </div>
     </div>
   </div>
@@ -124,7 +153,12 @@
     </div>
   </div>
 
+  <input id="save-import-input" type="file" accept=".json,application/json" style="display:none;" />
+
   <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="systems.js"></script>
+  <script src="iso.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
